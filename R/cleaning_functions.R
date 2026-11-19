@@ -166,6 +166,7 @@ get_indicator_mapping <- function() {
 
       "ml_iptp_w_spf", "ml_iptp_w_2sp", "ml_iptp_w_3sp",
       "cm_ecmt_c_imr", "cm_ecmr_c_nnr", "cm_pnmr_c_nsb",
+      "cm_pnmr_c_sbr", "cm_ecmr_c_u5m",
       "fe_frty_w_npg", "fe_frtr_w_cbr", "fe_frtr_w_tfr",
       "fp_srcm_w_tot",
       "cn_miac_c_mmn", "cn_miac_c_dwm", "cn_miac_c_vas", "ch_diat_c_orz"
@@ -178,7 +179,10 @@ get_indicator_mapping <- function() {
       "polio1", "polio2", "polio3",
       "fully_immunized", "polio1",
       "iptp1", "iptp2", "iptp3",
-      "imr", "nmr", "stillbirth",
+      # cm_pnmr_c_nsb is the NUMBER of stillbirths in the sample, not a rate
+      # (was "stillbirth" until 2026 Nov 19); the rate is cm_pnmr_c_sbr.
+      "imr", "nmr", "stillbirth_count",
+      "stillbirth_rate", "u5mr",
       # NOTE: this table is POSITIONAL — common_id[i] pairs with dhs_id[i].
       # Keep both vectors exactly the same length, one entry per line-group.
       # fe_frty_w_npg is the UNWEIGHTED NUMBER OF WOMEN INTERVIEWED, not the female
@@ -218,10 +222,10 @@ clean_dhs_data <- function(df, apply_fastr_standardization = TRUE) {
   )
 
   # Define rate indicators
-  rate_indicators <- c("imr", "nmr", "crudebr", "total_fertility_rate")
+  rate_indicators <- c("imr", "nmr", "u5mr", "stillbirth_rate", "crudebr", "total_fertility_rate")
 
   # Define number indicators
-  number_indicators <- c("stillbirth")
+  number_indicators <- c("stillbirth_count")
 
   # Define survey count indicators
   survey_count_indicators <- c("women_repro_age")
@@ -387,7 +391,7 @@ clean_unicef_data <- function(df, selected_countries = NULL, apply_fastr_standar
                              "fp_demand_satisfied")
 
   # Define rate indicators (mortality rates that stay as-is)
-  rate_indicators <- c("imr", "nmr", "mmr")
+  rate_indicators <- c("imr", "nmr", "u5mr", "mmr")
 
   # Define population estimate indicators
   population_indicators <- c("popgrowth", "poptot", "popu5", "womenrepage", "totu1pop", "totu5pop", "livebirth")

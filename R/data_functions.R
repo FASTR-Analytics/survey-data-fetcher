@@ -81,9 +81,13 @@ get_dhs_favorites <- function() {
       # them across countries is not comparable.
     ),
     "Mortality and Fertility" = c(
-      "CM_PNMR_C_NSB",  # Stillbirth rate
+      # CM_PNMR_C_NSB was here, labelled "Stillbirth rate". It is the NUMBER of
+      # stillbirths in the sample (e.g. Nigeria 2018: 605), not a rate. Replaced
+      # by CM_PNMR_C_SBR, the stillbirth rate per 1000 (2026 Nov 19).
+      "CM_PNMR_C_SBR",  # Stillbirth rate (per 1000 pregnancies of 7+ months)
       "CM_ECMT_C_IMR",  # IMR
       "CM_ECMR_C_NNR",  # NMR
+      "CM_ECMR_C_U5M",  # U5MR
       "FE_FRTY_W_NPG",  # Number of women INTERVIEWED (unweighted sample count) ->
                         # common_id "women_interviewed". NOT the female population of
                         # reproductive age; that is UNWPP id 52 -> "womenrepage".
