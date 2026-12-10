@@ -404,7 +404,10 @@ clean_unicef_data <- function(df, selected_countries = NULL, apply_fastr_standar
       year = as.integer(TIME_PERIOD),
       admin_area_1_iso = REF_AREA,
       indicator_id = INDICATOR,
-      indicator_label = if("INDICATOR_LABEL" %in% names(df)) INDICATOR_LABEL else INDICATOR
+      indicator_label = if("INDICATOR_LABEL" %in% names(df)) INDICATOR_LABEL else INDICATOR,
+      # UNICEF observation status (OBS_STATUS): E = estimated, MD = modelled, PRED = predicted
+      # (modelled values, e.g. WUENIC); RP = reported, RA = reanalysed (surveys, censuses, admin data)
+      obs_status = if("OBS_STATUS" %in% names(df)) as.character(OBS_STATUS) else NA_character_
     ) %>%
     # Calculate value - check if UNIT_MULTIPLIER exists first
     mutate(
@@ -504,8 +507,13 @@ clean_unicef_data <- function(df, selected_countries = NULL, apply_fastr_standar
         TRUE ~ "UNICEF Other"
       ),
       source_detail = as.character(DATA_SOURCE),
-      # Classify survey type based on source
+      # Classify survey type. A modelled status from UNICEF (E = estimated, MD = modelled,
+      # PRED = predicted, and their combined codes) always means "modeled", even when the
+      # DATA_SOURCE text names a survey (e.g. a UNICEF estimate derived from MICS). Otherwise the
+      # DATA_SOURCE text decides, as before. "Reported" (RP/RA) is NOT used to mean household:
+      # it also covers censuses, ministry records and WHO reported figures.
       survey_type = case_when(
+        obs_status %in% c("E", "MD", "PRED", "EP", "BE", "DE", "BEP") ~ "modeled",
         grepl("MICS|Multiple Indicator|grappes à indicateurs", DATA_SOURCE, ignore.case = TRUE) ~ "household",
         grepl("DHS|Demographic.*Health|Démographique et de Santé", DATA_SOURCE, ignore.case = TRUE) ~ "household",
         grepl("WHO/UNICEF|WUENIC|UN_IGME|IGME", DATA_SOURCE, ignore.case = TRUE) ~ "modeled",
