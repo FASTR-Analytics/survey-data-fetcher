@@ -4,7 +4,7 @@
 
 ### 1. Develop & Test Locally
 
-Work in this directory (`/Users/claireboulange/Desktop/modules/survey_data_fetcher`):
+Work in this folder (`/Users/claireboulange/Desktop/modules/06_survey_data_fetcher`):
 
 ```r
 # Make your code changes to app.R, R/*.R, etc.
@@ -16,63 +16,42 @@ shiny::runApp()
 ### 2. Commit Your Changes
 
 ```bash
-git add .
+git add <files you changed>
 git commit -m "Add feature X"
-git push  # Push to your main dev repo
+git push origin main  # GitHub (FASTR-Analytics/survey-data-fetcher)
 ```
 
-### 3. Deploy to HuggingFace
-
-Use the deployment script:
+### 3. Publish to Hugging Face
 
 ```bash
-./deploy_to_hf.sh "Deploy: Add feature X"
+./deploy_to_hf.sh
 ```
 
-This will:
-- ✅ Sync files to `/Users/claireboulange/Desktop/hf-clean`
-- ✅ Commit and push to HuggingFace
-- ✅ Trigger automatic rebuild (~5 min)
-- ✅ Show you the URLs to monitor
+This checks that you are on `main` with no uncommitted changes, then runs
+`git push huggingface main`. Hugging Face rebuilds the app (~5 min).
 
-### File Syncing
+Only committed files are published. Local files that are not in git (PDFs,
+scratch CSVs at the top level) never go to Hugging Face.
 
-The script automatically syncs:
-- ✅ `app.R` - Main app file
-- ✅ `R/` - All function files
-- ✅ `www/` - CSS and static files
-- ✅ `assets/` - Directory structure (large files excluded)
+### Manual Publishing (if needed)
 
-And excludes:
-- ❌ `.git/` - Git history
-- ❌ `*.Rproj` - RStudio files
-- ❌ `test_*.R` - Test files
-- ❌ Temporary files
-- ❌ `assets/*.geojson` - Large GeoJSON files (>10MB)
-- ❌ `assets/*.csv` - Large CSV files
-- ❌ `assets/*.png` - Image files
+```bash
+git push huggingface main
+```
+
+## Logging in to Hugging Face
+
+Publishing needs a Hugging Face access token with **Write** permission.
+Create one at huggingface.co → Settings → Access Tokens → Create new token.
+When git asks for a password, enter your Hugging Face username and paste the
+token as the password. The Mac keychain remembers it.
+
+Never write the token into a git remote URL or into `.git/config`.
 
 ### HuggingFace URLs
 
 - **Live App**: https://huggingface.co/spaces/CIJBoulange/survey-data-fetcher
 - **Build Logs**: https://huggingface.co/spaces/CIJBoulange/survey-data-fetcher/logs
-
-## Manual Deployment (if needed)
-
-If the script doesn't work, manual steps:
-
-```bash
-# 1. Sync files
-rsync -av --exclude='.git' \
-  /Users/claireboulange/Desktop/modules/survey_data_fetcher/ \
-  /Users/claireboulange/Desktop/hf-clean/
-
-# 2. Deploy
-cd /Users/claireboulange/Desktop/hf-clean
-git add .
-git commit -m "Your message"
-git push
-```
 
 ## Build Time
 
@@ -90,6 +69,9 @@ git push
 - Check runtime logs (same URL as build logs)
 - Test locally first with `shiny::runApp()`
 
+**Push refused (authentication)?**
+- The saved token was revoked or expired. Create a new Write token (see above).
+
 **Changes not appearing?**
 - Wait for build to complete (~5 min)
-- Check if files were synced: `ls -la /Users/claireboulange/Desktop/hf-clean/`
+- Check what Hugging Face has: `git fetch huggingface && git log -1 huggingface/main`
