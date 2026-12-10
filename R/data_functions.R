@@ -103,7 +103,7 @@ get_dhs_favorites <- function() {
       "CH_VACC_C_DP1",  # DPT1 (older surveys report DTP as DPT, not pentavalent)
       "CH_VACC_C_DP2",  # DPT2
       "CH_VACC_C_DP3",  # DPT3
-      "CH_VACS_C_OP1",  # Polio1
+      "CH_VACC_C_OP1",  # Polio1 (CH_VACS_C_OP1 returns two rows per survey, 12-23 and 24-35 months, and no "Total")
       "CH_VACC_C_OP2",  # Polio2
       "CH_VACC_C_OP3",  # Polio3
       "CH_VACC_C_MSL",  # Measles1
@@ -324,7 +324,7 @@ fetch_unicef_metadata <- function() {
     message("Number of indicators from API: ", nrow(indicators_df))
 
     # Define favorite indicators (our current core set)
-    favorite_indicators <- c("CME_MRM0", "CME_MRY0T4", "IM_BCG", "IM_DTP1", "IM_DTP3",
+    favorite_indicators <- c("CME_MRM0", "CME_MRY0", "CME_MRY0T4", "IM_BCG", "IM_DTP1", "IM_DTP3",
                             "IM_MCV1", "IM_MCV2",
                             "MNCH_ANC1", "MNCH_ANC4", "MNCH_INSTDEL", "MNCH_PNCMOM", "MNCH_ORSZINC")
 
@@ -369,16 +369,17 @@ fetch_unicef_metadata <- function() {
 
     # Fallback to hardcoded core indicators if API fails
     data.frame(
-      IndicatorId = c("CME_MRM0", "CME_MRY0T4", "IM_BCG", "IM_DTP1", "IM_DTP3",
+      IndicatorId = c("CME_MRM0", "CME_MRY0", "CME_MRY0T4", "IM_BCG", "IM_DTP1", "IM_DTP3",
                       "IM_MCV1", "IM_MCV2",
                       "MNCH_ANC1", "MNCH_ANC4", "MNCH_INSTDEL", "MNCH_PNCMOM", "MNCH_ORSZINC"),
-      display_label = c("Neonatal mortality rate (CME_MRM0)", "Infant mortality rate (CME_MRY0T4)",
+      display_label = c("Neonatal mortality rate (CME_MRM0)", "Infant mortality rate (CME_MRY0)",
+                        "Under-five mortality rate (CME_MRY0T4)",
                         "BCG vaccination (IM_BCG)", "Penta1 vaccination (IM_DTP1)", "Penta3 vaccination (IM_DTP3)",
                         "MCV1 vaccination (IM_MCV1)", "MCV2 vaccination (IM_MCV2)",
                         "ANC1 coverage (MNCH_ANC1)", "ANC4+ coverage (MNCH_ANC4)",
                         "Institutional delivery (MNCH_INSTDEL)", "PNC for mother (MNCH_PNCMOM)",
                         "ORS and Zinc treatment (MNCH_ORSZINC)"),
-      Label = c("Neonatal mortality rate", "Infant mortality rate", "BCG vaccination coverage",
+      Label = c("Neonatal mortality rate", "Infant mortality rate", "Under-five mortality rate", "BCG vaccination coverage",
                 "DTP1 vaccination coverage", "DTP3 vaccination coverage",
                 "MCV1 vaccination coverage", "MCV2 vaccination coverage",
                 "ANC1 coverage",
@@ -386,6 +387,7 @@ fetch_unicef_metadata <- function() {
                 "ORS and Zinc treatment"),
       description = c("Neonatal mortality rate (deaths per 1,000 live births)",
                       "Infant mortality rate (deaths per 1,000 live births)",
+                      "Under-five mortality rate (deaths per 1,000 live births)",
                       "BCG vaccination coverage among children 12-23 months",
                       "DTP1 vaccination coverage among children 12-23 months",
                       "DTP3 vaccination coverage among children 12-23 months",

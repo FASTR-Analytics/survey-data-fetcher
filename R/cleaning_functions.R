@@ -441,7 +441,8 @@ clean_unicef_data <- function(df, selected_countries = NULL, apply_fastr_standar
       indicator_common_id = case_when(
         # Mortality
         indicator_id == "CME_MRM0" ~ "nmr",          # Neonatal mortality rate
-        indicator_id == "CME_MRY0T4" ~ "imr",        # Infant mortality rate (0-4 years)
+        indicator_id == "CME_MRY0" ~ "imr",          # Infant mortality rate
+        indicator_id == "CME_MRY0T4" ~ "u5mr",       # Under-five mortality rate (0-4 years)
 
         # Population estimates
         indicator_id == "DM_POP_GRT" ~ "popgrowth",  # Population growth rate

@@ -75,8 +75,8 @@ FAVORITE_DHS_LABELS <- list(
 FAVORITE_UNICEF_LABELS <- list(
   # UNICEF SDMX indicator mappings
   "CME_MRM0" = "nmr",
-  "CME_MRY0T4" = "imr",
-  "CME_MRY0" = "u5mr",
+  "CME_MRY0" = "imr",       # Infant mortality rate (UNICEF code list)
+  "CME_MRY0T4" = "u5mr",    # Under-five mortality rate (UNICEF code list)
   "IM_MCV1" = "measles1",
   "IM_MCV2" = "measles2",
   "MNCH_ANC4" = "anc4",

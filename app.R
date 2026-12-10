@@ -381,7 +381,7 @@ output$country_selector <- renderUI({
   })
 
   observeEvent(input$select_unicef_mortality, {
-    unicef_mortality <- c("CME_MRM0", "CME_MRY0T4")
+    unicef_mortality <- c("CME_MRM0", "CME_MRY0", "CME_MRY0T4")
     updatePickerInput(session, "indicators", selected = unicef_mortality)
   })
 
