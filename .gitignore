@@ -29,3 +29,6 @@ uganda_*.R
 
 # Local working doc (not for the remote)
 docs/updating-the-database.md
+
+# Local country working files (scripts, saved fetches, downloads)
+country_work/
