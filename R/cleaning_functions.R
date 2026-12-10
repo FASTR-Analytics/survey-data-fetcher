@@ -153,6 +153,9 @@ get_indicator_mapping <- function() {
       "ch_vacc_c_pt1",
       "ch_vacc_c_pt2",
       "ch_vacc_c_pt3",
+      "ch_vacc_c_dp1",  # DPT codes: older surveys report DTP as DPT, not pentavalent
+      "ch_vacc_c_dp2",
+      "ch_vacc_c_dp3",
 
       "ch_vacc_c_msl",
       "ch_vacc_c_ms2",
@@ -174,7 +177,9 @@ get_indicator_mapping <- function() {
     common_id = c(
       "anc1", "anc4", "delivery", "pnc1", "pnc1",  # Both PNC variants map to pnc1
       "iron_anc",
-      "bcg", "penta1", "penta2", "penta3", "measles1", "measles2",
+      "bcg", "penta1", "penta2", "penta3",
+      "penta1", "penta2", "penta3",  # ch_vacc_c_dp1..dp3 (DPT)
+      "measles1", "measles2",
       "rota1", "rota2",
       "polio1", "polio2", "polio3",
       "fully_immunized", "polio1",
@@ -281,7 +286,10 @@ clean_dhs_data <- function(df, apply_fastr_standardization = TRUE) {
         "NATIONAL"  # National data
       ),
       # Set source based on row-level determination
-      source_type = if_else(is_row_subnational, "DHS Sub-national", "DHS National")
+      # DHS Program survey type from the API (DHS, MIS = Malaria Indicator Survey,
+      # AIS = AIDS Indicator Survey, ...). Only true DHS surveys are labelled "DHS".
+      program_type = if ("SurveyType" %in% names(df)) coalesce(na_if(as.character(SurveyType), ""), "DHS") else "DHS",
+      source_type = paste(program_type, if_else(is_row_subnational, "Sub-national", "National"))
     ) %>%
     transmute(
       admin_area_1 = CountryName,
@@ -360,7 +368,13 @@ clean_dhs_data <- function(df, apply_fastr_standardization = TRUE) {
     # and LevelRank=2 county with identical values). Identical rows after mapping
     # collapse here.
     distinct(admin_area_1, admin_area_2, year, indicator_id, source_detail,
-             .keep_all = TRUE)
+             .keep_all = TRUE) %>%
+    # Penta: newer surveys report both pentavalent (PT) and DPT (DP) codes, with identical
+    # values. Keep the pentavalent row when both exist; older surveys only have DPT.
+    group_by(admin_area_1, admin_area_2, year, indicator_common_id, source_detail) %>%
+    filter(!(grepl("^CH_VACC_C_DP[123]$", toupper(indicator_id)) &
+             any(grepl("^CH_VACC_C_PT[123]$", toupper(indicator_id))))) %>%
+    ungroup()
 
   # Apply FASTR name standardization
   cleaned_data <- apply_fastr_name_standardization(cleaned_data, apply_standardization = apply_fastr_standardization)

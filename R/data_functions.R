@@ -100,6 +100,9 @@ get_dhs_favorites <- function() {
       "CH_VACC_C_PT1",  # Penta1
       "CH_VACC_C_PT2",  # Penta2
       "CH_VACC_C_PT3",  # Penta3
+      "CH_VACC_C_DP1",  # DPT1 (older surveys report DTP as DPT, not pentavalent)
+      "CH_VACC_C_DP2",  # DPT2
+      "CH_VACC_C_DP3",  # DPT3
       "CH_VACS_C_OP1",  # Polio1
       "CH_VACC_C_OP2",  # Polio2
       "CH_VACC_C_OP3",  # Polio3
