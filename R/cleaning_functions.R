@@ -518,6 +518,7 @@ clean_unicef_data <- function(df, selected_countries = NULL, apply_fastr_standar
         grepl("DHS|Demographic.*Health|Démographique et de Santé", DATA_SOURCE, ignore.case = TRUE) ~ "DHS",
         grepl("WHO/UNICEF.*immunization|WUENIC", DATA_SOURCE, ignore.case = TRUE) ~ "WUENIC",
         grepl("UN_IGME|IGME", DATA_SOURCE, ignore.case = TRUE) ~ "UN IGME",
+        grepl("World Population Prospects", DATA_SOURCE, ignore.case = TRUE) ~ "UNWPP",
         TRUE ~ "UNICEF Other"
       ),
       source_detail = as.character(DATA_SOURCE),
@@ -530,7 +531,7 @@ clean_unicef_data <- function(df, selected_countries = NULL, apply_fastr_standar
         obs_status %in% c("E", "MD", "PRED", "EP", "BE", "DE", "BEP") ~ "modeled",
         grepl("MICS|Multiple Indicator|grappes à indicateurs", DATA_SOURCE, ignore.case = TRUE) ~ "household",
         grepl("DHS|Demographic.*Health|Démographique et de Santé", DATA_SOURCE, ignore.case = TRUE) ~ "household",
-        grepl("WHO/UNICEF|WUENIC|UN_IGME|IGME", DATA_SOURCE, ignore.case = TRUE) ~ "modeled",
+        grepl("WHO/UNICEF|WUENIC|UN_IGME|IGME|World Population Prospects", DATA_SOURCE, ignore.case = TRUE) ~ "modeled",
         TRUE ~ "other"
       ),
       country_name = admin_area_1,
@@ -842,8 +843,14 @@ clean_unwpp_data <- function(df, apply_fastr_standardization = TRUE) {
   # U5: ages 0–4 (calculated from age-disaggregated data)
   # Indicator 46 provides under-5 population directly, or calculate from age data
   # First try indicator 46 (direct U5 population)
+  # Indicator 46 has every 5-year age group for both sexes, males and females:
+  # keep only the 0-4 group, both sexes (summing all rows gave about twice the
+  # total population). Keep the median variant when the API returns several.
   totu5pop_direct <- base %>%
-    filter(indicator_id == "46")
+    filter(indicator_id == "46", ageLabel == "0-4", sex == "Both sexes")
+  if ("variant" %in% names(totu5pop_direct) && any(totu5pop_direct$variant == "Median")) {
+    totu5pop_direct <- totu5pop_direct %>% filter(variant == "Median")
+  }
 
   if(nrow(totu5pop_direct) > 0) {
     totu5pop_data <- totu5pop_direct
