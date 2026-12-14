@@ -207,8 +207,50 @@ get_indicator_mapping <- function() {
 # DHS DATA CLEANING
 # ========================================
 
+# Haiti: DHS reports the Ouest département as two regions, "Metropolitan area"
+# and "Rest of West". Pool them into one "Ouest" row per survey, indicator and
+# breakdown, weighting each part by its weighted denominator (women or children
+# it represents). This gives the Ouest value exactly. Where either part has no
+# denominator, no Ouest row is made. The two part rows are dropped.
+combine_haiti_ouest <- function(df) {
+  parts <- c("Metropolitan area", "Rest of West")
+  needed <- c("CountryName", "CharacteristicLabel", "SurveyId", "IndicatorId",
+              "Value", "DenominatorWeighted")
+  if (!all(needed %in% names(df))) return(df)
+  is_part <- df$CountryName %in% "Haiti" & df$CharacteristicLabel %in% parts
+  if (!any(is_part)) return(df)
+
+  group_cols <- intersect(c("SurveyId", "IndicatorId", "ByVariableId", "IsPreferred"), names(df))
+  pooled <- df[is_part, ] %>%
+    mutate(
+      v = suppressWarnings(as.numeric(Value)),
+      w = suppressWarnings(as.numeric(DenominatorWeighted))
+    ) %>%
+    group_by(across(all_of(group_cols))) %>%
+    filter(n_distinct(CharacteristicLabel) == 2, n() == 2,
+           all(!is.na(v)), all(!is.na(w) & w > 0)) %>%
+    summarise(pooled_value = round(sum(v * w) / sum(w), 1),
+              pooled_w = sum(w), .groups = "drop")
+
+  # One "Rest of West" row per group carries the other columns over
+  new_rows <- df[is_part & df$CharacteristicLabel == "Rest of West", ] %>%
+    inner_join(pooled, by = group_cols) %>%
+    mutate(CharacteristicLabel = "Ouest",
+           Value = pooled_value,
+           DenominatorWeighted = pooled_w) %>%
+    select(-pooled_value, -pooled_w)
+  for (col in intersect(c("CILow", "CIHigh", "DenominatorUnweighted", "DataId"), names(new_rows))) {
+    new_rows[[col]] <- NA
+  }
+
+  message("Haiti: pooled Metropolitan area + Rest of West into ", nrow(new_rows), " Ouest values")
+  bind_rows(df[!is_part, ], new_rows)
+}
+
 clean_dhs_data <- function(df, apply_fastr_standardization = TRUE) {
   if(nrow(df) == 0) return(data.frame())
+
+  df <- combine_haiti_ouest(df)
 
   # Debug: Check available columns
   message("DHS columns available: ", paste(names(df), collapse = ", "))
@@ -1435,10 +1477,11 @@ get_province_name_mappings <- function() {
       "Sud" = "Region Sud"
     ),
 
-    # Haiti regions
+    # Haiti regions. DHS splits the Ouest département into "Metropolitan area"
+    # and "Rest of West"; neither is Ouest on its own. combine_haiti_ouest()
+    # (called at the start of clean_dhs_data) pools the two into "Ouest".
     "Haiti" = c(
       "North" = "Nord",
-      "Rest of West" = "Ouest",
       "South" = "Sud",
       "South-East" = "Sud-Est",
       "Region Centre" = "Centre",
